@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NORAH BOUTIQUE STOCK AI</title>
+<style>
+:root{--ink:#111;--bg:#fff;--soft:#f3f3f1;--line:#d8d8d8;--green:#0a8f3c;--red:#c62828;--lime:#7CFC00}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:92px;-webkit-tap-highlight-color:transparent}
+header{background:var(--ink);color:#fff;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+header h1{margin:0;font-size:20px;letter-spacing:1px}
+header p{margin:4px 0 0;font-size:12px;opacity:.7}
+.wrap{padding:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{border:2px solid var(--ink);border-radius:12px;padding:12px 4px;text-align:center}
+.stat b{display:block;font-size:26px}
+.stat span{font-size:10px;font-weight:700;letter-spacing:.4px}
+h2{font-size:13px;letter-spacing:1px;margin:18px 0 8px}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{background:var(--ink);color:#fff;border:2px solid var(--ink);border-radius:12px;padding:18px 12px;font-size:16px;font-weight:700;text-align:left;cursor:pointer}
+.cat small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:4px}
+.cat.add{background:#fff;color:var(--ink);border:2px dashed var(--ink)}
+input,select{width:100%;padding:12px;font-size:16px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.row{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.info{flex:1;min-width:0}
+.nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:99px;background:var(--soft);border:1px solid var(--line);margin:4px 4px 0 0}
+.rep{background:#fff3cd;border-color:#e0b000}
+.uni{background:#e3f2fd;border-color:#90caf9}
+.cnt{font-size:18px;font-weight:800;min-width:34px;text-align:center}
+button{font-family:inherit}
+.s{border:0;border-radius:8px;padding:8px 10px;font-size:14px;font-weight:700;background:var(--soft);cursor:pointer}
+.s.del{background:#fde7e7;color:var(--red)}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--ink);display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar button{flex:1;padding:12px 4px;border-radius:10px;border:2px solid var(--ink);font-weight:700;font-size:13px;background:#fff;cursor:pointer}
+.bar .pri{background:var(--ink);color:#fff}
+.bar .dng{color:var(--red);border-color:var(--red)}
+.empty{text-align:center;opacity:.6;padding:20px;font-size:14px}
+
+/* scanner */
+#scanner{position:fixed;inset:0;background:#000;color:#fff;display:none;flex-direction:column;z-index:50}
+.top{display:flex;justify-content:space-between;gap:8px;padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.top button{background:#222;color:#fff;border:1px solid #555;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer}
+.top button.on{background:#f5c400;color:#000;border-color:#f5c400}
+#stage{position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#guideLabel{position:relative;z-index:2;background:rgba(0,0,0,.6);padding:6px 10px;border-radius:8px;font-size:13px;text-align:center;width:82%;margin-bottom:10px}
+#strip{position:relative;z-index:2;width:82%;height:58px;border:2px solid var(--lime);border-radius:6px;box-shadow:0 0 0 999px rgba(0,0,0,.5)}
+.panel{background:#111;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+#scanStatus{font-size:13px;opacity:.85;margin-bottom:8px;min-height:18px}
+#nameInput{background:#222;color:#fff;border-color:#444;font-weight:700;letter-spacing:.5px}
+.lock{display:inline-block;margin:8px 0;background:var(--green);color:#fff;font-weight:700;padding:5px 12px;border-radius:99px}
+.btns{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:8px}
+.btns button{padding:16px 8px;border-radius:12px;border:0;font-size:16px;font-weight:800;cursor:pointer}
+#btnAdd{background:var(--green);color:#fff}
+#btnClear{background:#333;color:#fff}
+
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.box{background:#fff;color:var(--ink);border-radius:14px;padding:18px;width:100%;max-width:360px}
+.box h3{margin:0 0 8px}
+.box p{margin:0 0 12px;font-size:14px}
+.box .mb{display:flex;gap:8px;margin-top:12px}
+.box .mb button{flex:1;padding:12px;border-radius:10px;border:2px solid var(--ink);font-weight:700;background:#fff;cursor:pointer}
+.box .mb .pri{background:var(--ink);color:#fff}
+
+#printArea{display:none}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{display:block;position:absolute;left:0;top:0;width:100%}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  td,th{border:1px solid #999;padding:4px;text-align:left}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>NORAH BOUTIQUE STOCK AI</h1>
+  <p>Live boutique inventory counter</p>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b id="sTotal">0</b><span>TOTAL PIECES</span></div>
+    <div class="stat"><b id="sRepeat">0</b><span>SAME NAME (REPEAT)</span></div>
+    <div class="stat"><b id="sDiff">0</b><span>DIFFERENT NAMES</span></div>
+  </div>
+
+  <h2>CATEGORIES</h2>
+  <div class="cats" id="cats"></div>
+
+  <h2>SCANNED DRESS NAMES &amp; COUNTS</h2>
+  <input id="search" placeholder="Search dress name or category…">
+  <div style="height:10px"></div>
+  <div id="list"></div>
+</div>
+
+<div class="bar">
+  <button class="pri" id="btnCsv">Excel (.csv)</button>
+  <button id="btnPrint">Print / PDF Report</button>
+  <button class="dng" id="btnReset">Reset All</button>
+</div>
+
+<div id="printArea"></div>
+<datalist id="names"></datalist>
+
+<!-- Scanner -->
+<div id="scanner">
+  <div class="top">
+    <button id="btnHome">← Done / Home</button>
+    <button id="btnTorch">🔦 Torch</button>
+  </div>
+  <div id="stage">
+    <video id="vid" playsinline muted autoplay></video>
+    <div id="guideLabel">Align ONLY the Dress Name line inside this thin box (keep barcode below)</div>
+    <div id="strip"></div>
+  </div>
+  <div class="panel">
+    <div id="scanStatus">Starting camera…</div>
+    <input id="nameInput" list="names" placeholder="Dress name" autocapitalize="characters" autocomplete="off">
+    <div><span id="lockBadge" class="lock" hidden>🔒 Locked</span></div>
+    <div class="btns">
+      <button id="btnAdd">✅ ADD (+1)</button>
+      <button id="btnClear">🔄 Clear / Rescan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Generic modal -->
+<div id="modal"><div class="box">
+  <h3 id="mTitle"></h3>
+  <p id="mMsg"></p>
+  <input id="mInput" hidden>
+  <div class="mb"><button id="mCancel">Cancel</button><button id="mOk" class="pri">OK</button></div>
+</div></div>
+
+<script>
+(() => {
+  const KEY = 'norahStock.v1';
+  const CAT_KEY = 'norahCats.v1';
+  const STOP = new Set(['NORAH','MRP','RS','INR','SIZE','XS','S','M','L','XL','XXL','FREE','MADE','INDIA','CODE','PRICE','QTY','PCS']);
+  const $ = id => document.getElementById(id);
+
+  let dresses = load(KEY, {});          // { NAME: { cat, count } }
+  let cats = load(CAT_KEY, ['TOP','GOWN','CO-ORD SET','T-SHIRT','JEANS']);
+  let curCat = cats[0];
+  let locked = false, busy = false, scanning = false;
+  let stream = null, track = null, torchOn = false, worker = null, timer = null;
+  let zoomFactor = 1.5;
+
+  function load(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } }
+  function save(){
+    try {
+      localStorage.setItem(KEY, JSON.stringify(dresses));
+      localStorage.setItem(CAT_KEY, JSON.stringify(cats));
+    } catch(e){ toast('Storage full or blocked'); }
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function toast(msg){ $('scanStatus').textContent = msg; }
+
+  /* ---------- totals ---------- */
+  function totals(){
+    let total = 0, repeat = 0, diff = 0;
+    for (const n in dresses){
+      const c = dresses[n].count;
+      total += c; if (c > 1) repeat += c; if (c > 0) diff++;
+    }
+    return { total, repeat, diff };
+  }
+
+  /* ---------- modal ---------- */
+  function ask({title, msg = '', input = false, okText = 'OK', onOk}){
+    $('mTitle').textContent = title;
+    $('mMsg').textContent = msg;
+    $('mInput').hidden = !input;
+    $('mInput').value = '';
+    $('mOk').textContent = okText;
+    $('modal').style.display = 'flex';
+    if (input) setTimeout(() => $('mInput').focus(), 50);
+    $('mOk').onclick = () => { const v = $('mInput').value; close(); onOk && onOk(v); };
+    $('mCancel').onclick = close;
+  }
+  function close(){ $('modal').style.display = 'none'; }
+
+  /* ---------- home render ---------- */
+  function renderHome(){
+    const t = totals();
+    $('sTotal').textContent = t.total;
+    $('sRepeat').textContent = t.repeat;
+    $('sDiff').textContent = t.diff;
+
+    const catCount = {};
+    cats.forEach(c => catCount[c] = 0);
+    for (const n in dresses){
+      const c = dresses[n].cat;
+      catCount[c] = (catCount[c] || 0) + dresses[n].count;
+    }
+    $('cats').innerHTML = cats.map(c =>
+      `<button class="cat" data-cat="${esc(c)}">${esc(c)}<small>${catCount[c] || 0} pcs</small></button>`
+    ).join('') + `<button class="cat add" id="btnAddCat">+ Add Category</button>`;
+
+    renderList();
+  }
+
+  function renderList(){
+    const q = $('search').value.trim().toUpperCase();
+    const names = Object.keys(dresses).sort()
+      .filter(n => !q || n.includes(q) || dresses[n].cat.toUpperCase().includes(q));
+    $('names').innerHTML = Object.keys(dresses).sort().map(n => `<option value="${esc(n)}">`).join('');
+
+    if (!names.length){
+      $('list').innerHTML = `<div class="empty">${Object.keys(dresses).length ? 'No matches.' : 'No dresses scanned yet. Tap a category to start.'}</div>`;
+      return;
+    }
+    $('list').innerHTML = names.map(n => {
+      const d = dresses[n];
+      const rep = d.count > 1;
+      return `<div class="row">
+        <div class="info">
+          <div class="nm">${esc(n)}</div>
+          <span class="badge">${esc(d.cat)}</span>
+          <span class="badge ${rep ? 'rep' : 'uni'}">${rep ? 'Repeat (Same Name)' : 'Unique (Different Name)'}</span>
+        </div>
+        <div class="cnt">${d.count}</div>
+        <button class="s" data-act="inc" data-n="${esc(n)}">+1</button>
+        <button class="s" data-act="dec" data-n="${esc(n)}">-1</button>
+        <button class="s del" data-act="del" data-n="${esc(n)}">Delete</button>
+      </div>`;
+    }).join('');
+  }
+
+  /* ---------- stock actions ---------- */
+  function adjust(name, delta){
+    if (!dresses[name]) return;
+    dresses[name].count += delta;
+    if (dresses[name].count <= 0) delete dresses[name];
+    save(); renderHome();
+  }
+
+  $('cats').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.id === 'btnAddCat'){
+      ask({
+        title: 'Add Category', input: true, okText: 'Add',
+        msg: 'Enter a new category name.',
+        onOk: v => {
+          const c = v.trim().toUpperCase();
+          if (!c) return;
+          if (!cats.includes(c)){ cats.push(c); save(); renderHome(); }
+        }
+      });
+      return;
+    }
+    if (b.dataset.cat) openScanner(b.dataset.cat);
+  });
+
+  $('list').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const n = b.dataset.n, act = b.dataset.act;
+    if (act === 'inc') adjust(n, +1);
+    else if (act === 'dec') adjust(n, -1);
+    else if (act === 'del'){
+      ask({ title: 'Delete dress?', msg: `Remove "${n}" and all its counts?`, okText: 'Delete',
+        onOk: () => { delete dresses[n]; save(); renderHome(); } });
+    }
+  });
+
+  $('search').addEventListener('input', renderList);
+
+  $('btnCsv').onclick = () => {
+    const t = totals();
+    const rows = [['Dress Name','Category','Count','Type']];
+    Object.keys(dresses).sort().forEach(n => {
+      const d = dresses[n];
+      rows.push([n, d.cat, d.count, d.count > 1 ? 'Repeat (Same Name)' : 'Unique (Different Name)']);
+    });
+    rows.push([]);
+    rows.push(['TOTAL PIECES', t.total]);
+    rows.push(['SAME NAME (REPEAT) PIECES', t.repeat]);
+    rows.push(['DIFFERENT NAMES', t.diff]);
+    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+    const a = document.createElement('a');
+    a.href = url; a.download = `norah-stock-${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  $('btnPrint').onclick = () => {
+    const t = totals();
+    const body = Object.keys(dresses).sort().map(n => {
+      const d = dresses[n];
+      return `<tr><td>${esc(n)}</td><td>${esc(d.cat)}</td><td>${d.count}</td><td>${d.count>1?'Repeat':'Unique'}</td></tr>`;
+    }).join('');
+    $('printArea').innerHTML = `<h2>NORAH BOUTIQUE STOCK REPORT</h2>
+      <p>Total Pieces: <b>${t.total}</b> &nbsp; Same Name (Repeat): <b>${t.repeat}</b> &nbsp; Different Names: <b>${t.diff}</b></p>
+      <table><thead><tr><th>Dress Name</th><th>Category</th><th>Count</th><th>Type</th></tr></thead><tbody>${body}</tbody></table>`;
+    window.print();
+  };
+
+  $('btnReset').onclick = () => {
+    ask({ title: 'Reset all data?', msg: 'This deletes every scanned dress and count. This cannot be undone.',
+      okText: 'Reset All', onOk: () => { dresses = {}; save(); renderHome(); } });
+  };
+
+  /* ---------- scanner ---------- */
+  function loadScript(src){
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = res; s.onerror = () => rej(new Error('load failed'));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensureOCR(){
+    if (worker) return worker;
+    if (!window.Tesseract){
+      toast('Loading OCR engine…');
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js');
+    }
+    toast('Loading OCR language…');
+    worker = await Tesseract.createWorker('eng');
+    await worker.setParameters({
+      tessedit_pageseg_mode: '7',
+      tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ -'
+    });
+    return worker;
+  }
+
+  async function openScanner(cat){
+    curCat = cat;
+    $('scanner').style.display = 'flex';
+    resetLock();
+    $('btnTorch').classList.remove('on'); torchOn = false;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+      });
+      $('vid').srcObject = stream;
+      track = stream.getVideoTracks()[0];
+      const caps = track.getCapabilities ? track.getCapabilities() : {};
+      $('btnTorch').style.display = caps.torch ? '' : 'none';
+      if (caps.zoom){
+        const z = Math.min(1.5, caps.zoom.max || 1.5);
+        await track.applyConstraints({ advanced: [{ zoom: Math.max(z, caps.zoom.min || 1) }] }).catch(()=>{});
+        zoomFactor = 1; // optical zoom applied, no digital upscale needed
+      } else zoomFactor = 1.5;
+    } catch(e){
+      toast('Camera unavailable. Allow camera access and use HTTPS.');
+      return;
+    }
+    try {
+      toast('Ready. Align the dress name in the strip.');
+      await ensureOCR();
+      scanning = true;
+      toast('Scanning… align the dress name line');
+      timer = setInterval(tick, 800);
+    } catch(e){
+      toast('OCR failed to load. Check your connection.');
+    }
+  }
+
+  function stopScanner(){
+    scanning = false;
+    clearInterval(timer); timer = null;
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null; track = null;
+    $('vid').srcObject = null;
+    $('scanner').style.display = 'none';
+    resetLock();
+    renderHome();
+  }
+
+  $('btnHome').onclick = stopScanner;
+
+  $('btnTorch').onclick = async () => {
+    if (!track) return;
+    torchOn = !torchOn;
+    try {
+      await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+      $('btnTorch').classList.toggle('on', torchOn);
+    } catch(e){ torchOn = false; toast('Torch not supported on this device'); }
+  };
+
+  function resetLock(){
+    locked = false;
+    $('nameInput').value = '';
+    $('nameInput').readOnly = false;
+    $('lockBadge').hidden = true;
+  }
+
+  $('btnClear').onclick = () => { resetLock(); toast('Rescanning…'); };
+
+  $('btnAdd').onclick = () => {
+    const name = $('nameInput').value.trim().toUpperCase().replace(/\s+/g,' ');
+    if (!name){ toast('No dress name to add'); return; }
+    if (!dresses[name]) dresses[name] = { cat: curCat, count: 0 };
+    dresses[name].count += 1;
+    save();
+    resetLock();
+    if (navigator.vibrate) navigator.vibrate(40);
+    toast(`Added: ${name}. Ready for next dress.`);
+  };
+
+  // Crop the strip from the video, upscale, threshold to black & white
+  function captureStrip(){
+    const v = $('vid');
+    if (!v.videoWidth) return null;
+    const vr = v.getBoundingClientRect();
+    const sr = $('strip').getBoundingClientRect();
+    const vw = v.videoWidth, vh = v.videoHeight;
+    const scale = Math.max(vr.width / vw, vr.height / vh);
+    const ox = (vr.width - vw * scale) / 2, oy = (vr.height - vh * scale) / 2;
+    const sx = (sr.left - vr.left - ox) / scale;
+    const sy = (sr.top - vr.top - oy) / scale;
+    const sw = sr.width / scale, sh = sr.height / scale;
+
+    const outW = Math.round(sw * zoomFactor), outH = Math.round(sh * zoomFactor);
+    const c = document.createElement('canvas');
+    c.width = outW; c.height = outH;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(v, sx, sy, sw, sh, 0, 0, outW, outH);
+
+    const img = ctx.getImageData(0, 0, outW, outH), d = img.data;
+    const lum = new Float32Array(outW * outH);
+    let sum = 0;
+    for (let i = 0, p = 0; i < d.length; i += 4, p++){
+      const l = 0.3 * d[i] + 0.59 * d[i+1] + 0.11 * d[i+2];
+      lum[p] = l; sum += l;
+    }
+    const th = sum / lum.length;
+    for (let i = 0, p = 0; i < d.length; i += 4, p++){
+      const v2 = lum[p] > th ? 255 : 0;
+      d[i] = d[i+1] = d[i+2] = v2; d[i+3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    return c;
+  }
+
+  function cleanText(raw){
+    return raw.toUpperCase().replace(/[^A-Z ]+/g, ' ')
+      .split(/\s+/).filter(w => w && !STOP.has(w)).join(' ');
+  }
+
+  function isValid(c){
+    const letters = c.replace(/[^A-Z]/g, '');
+    return letters.length >= 4 && /[AEIOU]/.test(c) && !/^[\d\s\-]+$/.test(c);
+  }
+
+  function lev(a, b){
+    const m = a.length, n = b.length;
+    let prev = Array.from({length: n + 1}, (_, j) => j);
+    for (let i = 1; i <= m; i++){
+      const cur = [i];
+      for (let j = 1; j <= n; j++)
+        cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[n];
+  }
+
+  const norm = s => s.replace(/0/g,'O').replace(/1/g,'I').replace(/5/g,'S').replace(/8/g,'B').replace(/[^A-Z ]/g,'');
+
+  // Fuzzy-correct OCR typos against known dress names
+  function matchKnown(c){
+    const nc = norm(c);
+    let best = null, bd = Infinity;
+    for (const n of Object.keys(dresses)){
+      const d = lev(nc, norm(n));
+      if (d < bd){ bd = d; best = n; }
+    }
+    if (best && bd <= Math.max(1, Math.floor(nc.length * 0.2))) return best;
+    return c;
+  }
+
+  function lockName(name){
+    locked = true;
+    $('nameInput').value = name;
+    $('nameInput').readOnly = true;
+    $('lockBadge').hidden = false;
+    $('scanStatus').textContent = 'Locked. Tap ADD (+1), or Clear / Rescan.';
+    beep();
+  }
+
+  function beep(){
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 1000; g.gain.value = 0.25;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.15);
+    } catch(e){}
+  }
+
+  async function tick(){
+    if (!scanning || locked || busy || !worker) return;
+    busy = true;
+    try {
+      const canvas = captureStrip();
+      if (!canvas) return;
+      const { data } = await worker.recognize(canvas);
+      if (locked || !scanning) return;
+      const cand = cleanText(data.text || '');
+      if (cand && isValid(cand)){
+        lockName(matchKnown(cand));
+      }
+    } catch(e){
+      /* ignore single-frame OCR errors */
+    } finally {
+      busy = false;
+    }
+  }
+
+  // Keep the input editable when not locked; allow Enter to add
+  $('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !locked) $('btnAdd').click(); });
+
+  renderHome();
+})();
+</script>
+</body>
+</html>
